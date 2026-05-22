@@ -65,7 +65,7 @@ Este proyecto ya incluye las recetas equivalentes al ejemplo del profesor, adapt
 La IP externa configurada para el frontend es:
 
 ```txt
-35.224.20.197
+TU_IP_PUBLICA
 ```
 
 En la VM de Google Cloud instala Docker y Git:
@@ -85,13 +85,13 @@ docker compose up -d --build
 El sitio quedara disponible en:
 
 ```txt
-http://35.224.20.197
+http://TU_IP_PUBLICA
 ```
 
 La API Flask quedara disponible en:
 
 ```txt
-http://35.224.20.197:5000/api/health
+http://TU_IP_PUBLICA:5000/api/health
 ```
 
 ## Scripts
