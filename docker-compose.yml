@@ -1,0 +1,55 @@
+services:
+  ludigest-db:
+    image: mariadb:11.4
+    container_name: ludigest-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: ludigest
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./python_api/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ludigest-api:
+    build:
+      context: ./python_api
+    container_name: ludigest-api
+    restart: unless-stopped
+    depends_on:
+      ludigest-db:
+        condition: service_healthy
+    environment:
+      DB_DRIVER: MariaDB Unicode
+      DB_SERVER: ludigest-db
+      DB_PORT: 3306
+      DB_NAME: ludigest
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      FLASK_HOST: 0.0.0.0
+      FLASK_PORT: 5000
+      FLASK_DEBUG: "false"
+    ports:
+      - "5000:5000"
+
+  ludigest-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_URL: http://35.224.20.197:5000/api
+    container_name: ludigest-web
+    restart: unless-stopped
+    depends_on:
+      - ludigest-api
+    ports:
+      - "80:80"
+
+volumes:
+  db_data:

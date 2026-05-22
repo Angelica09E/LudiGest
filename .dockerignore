@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+*.log
+.git
+.gitignore
+.vscode
+.idea
+python_api/__pycache__
+python_api/*.pyc
